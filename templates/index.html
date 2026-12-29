@@ -1,135 +1,34 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ResumeGenius AI — Instant Resume Analysis</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-
-<header class="site-header">
-  <div class="logo"><span class="logo-mark">RG</span>ResumeGenius AI</div>
-  <span class="badge">AI-Powered</span>
-</header>
-
-<section class="hero">
-  <div>
-    <span class="eyebrow">Resume Analysis Dashboard</span>
-    <h1>Know exactly why your resume gets skipped — before a recruiter does.</h1>
-    <p class="sub">Upload your resume and get an ATS score, a clear summary, your real strengths and gaps, the skills you're missing, and the interview questions it's likely to trigger — all in one dashboard.</p>
-    <button class="hero-cta" id="scrollToUpload">Analyze my resume →</button>
-  </div>
-  <div class="hero-visual">
-    <div class="gauge-demo" aria-hidden="true">
-      <svg viewBox="0 0 110 110">
-        <circle class="ring-bg" cx="55" cy="55" r="50"></circle>
-        <circle class="ring-fg" cx="55" cy="55" r="50"></circle>
-      </svg>
-      <div class="gauge-text">
-        <span class="gauge-num">88</span>
-        <span class="gauge-label">ATS Score</span>
-      </div>
-    </div>
-  </div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ResumeGenius — Resume studio</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/app.js"></script></head>
+<body data-client="{{client}}">
+<header><a href="/" class="logo"><b>R</b> ResumeGenius</a><div class="row"><button id="theme" aria-label="Change theme">◐ Theme</button><button id="history">History</button><div id="google"></div><button id="out" hidden>Sign out</button></div></header>
+<main>
+<section id="studio">
+<div class="eyebrow">CAREER STUDIO &nbsp; / &nbsp; RESUME REVIEW</div>
+<h1>Make your work <em>stand out.</em></h1>
+<p>Check your resume, compare it with a job and refine the details before you apply.</p>
+<div class="layout">
+<article><div class="row spread"><h2>01 &nbsp; Your resume</h2><button id="clear">Clear</button></div>
+<label id="drop" for="file"><strong>↑ &nbsp; Choose a file or drop it here</strong><small>PDF or Word (.docx) · Up to 10 MB</small></label><input type="file" id="file" accept=".docx,.pdf">
+<label for="resume">Review or paste your text</label><textarea id="resume" rows="12" placeholder="Paste your resume here, or upload a document above to edit the extracted text…"></textarea><small id="count"></small>
+<div class="row"><button id="doc">Export Word</button><button id="pdf">Print resume / PDF</button><button id="format">Classic PDF style</button></div>
+</article>
+<div><article><h2>02 &nbsp; Your target</h2><label for="role">Role</label><input id="role" list="roles" placeholder="e.g. Cloud Engineer" maxlength="120"><datalist id="roles">{% for r in roles %}<option value="{{r}}">{% endfor %}</datalist>
+<label for="jd">Job description · optional</label><textarea id="jd" rows="6" placeholder="Paste the job post to compare skills…" maxlength="12000"></textarea>
+<label class="consent"><input type="checkbox" id="ai" {% if not ai %}disabled{% endif %}> {% if ai %}Send text to Gemini for optional AI feedback and coaching{% else %}AI offline · Core checks available{% endif %}</label>
+<button class="primary" id="run">Review resume &nbsp; ↗</button>
+<small>No automatic history. Save a report only when you choose.</small></article>
+<aside><strong>What the numbers mean</strong><p>Readiness measures six text checks. Job match counts recognised terms in the posting. Neither predicts an employer’s decision.</p></aside></div></div>
 </section>
-
-<section class="workspace" id="workspace">
-  <div class="panel-card">
-    <h2>Upload your resume</h2>
-    <p class="card-sub">PDF, DOCX, or just paste the text — whatever's fastest.</p>
-
-    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload resume file">
-      <div class="dz-main">Drag a file here, or click to browse</div>
-      <div class="dz-sub">PDF or DOCX, up to 10 MB</div>
-      <input type="file" id="fileInput" accept=".pdf,.docx">
-    </div>
-    <div class="file-chip" id="fileChip">
-      <span id="fileChipName"></span>
-      <button id="removeFile" aria-label="Remove file">✕</button>
-    </div>
-
-    <textarea id="resumeText" placeholder="…or paste your resume text here. You can edit it after uploading a file, too."></textarea>
-
-    <div class="field-row">
-      <div class="field">
-        <label for="roleSelect">Target role (optional)</label>
-        <select id="roleSelect">
-          <option value="">No specific role</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="run-row">
-      <button class="btn-primary" id="analyzeBtn">Analyze resume</button>
-    </div>
-    <div class="loading-row" id="loadingRow">
-      <div class="loading-status"><span class="spinner"></span><span id="loadingText"></span></div>
-      <div class="progress-track"><div class="progress-fill"></div></div>
-    </div>
-    <div class="error-note" id="errorNote"></div>
-  </div>
-
-  <div class="panel-card" id="historyCard">
-    <h2 style="font-size:18px;">Past analyses</h2>
-    <p class="card-sub">Saved in this browser — click one to reopen it.</p>
-    <div class="history-list" id="historyList"></div>
-    <p class="history-empty" id="historyEmpty">No analyses yet.</p>
-  </div>
+<div role="status" id="notice"></div>
+<section id="results" hidden><div class="row spread noPrint"><button id="back">← Edit resume</button><div class="row"><button id="save">Save report</button><button id="txt">Text</button><button id="print">Print / PDF</button></div></div>
+<div id="report"></div>
+<article id="coach" class="noPrint"><h2>Practice studio</h2><p id="hint"></p>
+<select id="task" aria-label="Coaching tool"><option value="rewrite">Rewrite a bullet</option><option value="letter">Cover letter</option><option value="interview">Mock interview</option><option value="plan">Learning plan</option></select>
+<textarea id="context" rows="4" aria-label="Coaching input"></textarea><button id="ask">Ask Gemini ↗</button><p id="answer"></p></article>
 </section>
-
-<section class="report" id="report" hidden>
-  <div class="dashboard-grid" style="margin-bottom:22px;">
-    <div class="panel-card score-card">
-      <div class="score-ring" id="atsRing"></div>
-      <div class="score-meta">
-        <div class="score-title">ATS Score</div>
-        <p>How well an Applicant Tracking System can parse, rank, and surface this resume.</p>
-      </div>
-    </div>
-    <div class="panel-card summary-card">
-      <div class="col-title neutral">Resume Summary</div>
-      <p id="summaryText"></p>
-    </div>
-  </div>
-
-  <div class="dashboard-grid">
-    <div class="panel-card">
-      <div class="col-title good">Strengths</div>
-      <ul class="mark-list good" id="strengthsList"></ul>
-    </div>
-    <div class="panel-card">
-      <div class="col-title bad">Weaknesses</div>
-      <ul class="mark-list bad" id="weaknessesList"></ul>
-    </div>
-
-    <div class="panel-card">
-      <div class="col-title bad">Missing Skills</div>
-      <div class="skill-chips" id="skillChips"></div>
-    </div>
-    <div class="panel-card">
-      <div class="col-title neutral">Improvement Suggestions</div>
-      <ol class="next-steps" id="stepsList" style="list-style:none; padding:0;"></ol>
-    </div>
-
-    <div class="panel-card span-2">
-      <div class="col-title neutral">Likely Interview Questions</div>
-      <ul class="qa-list" id="qaList"></ul>
-    </div>
-  </div>
-
-  <div class="report-actions">
-    <button class="btn-ghost" id="exportBtn">Export report (.txt)</button>
-    <button class="btn-ghost" id="newReviewBtn">Analyze another resume</button>
-  </div>
-</section>
-
-<footer class="site-footer">
-  Your resume is analyzed on demand and never stored on a server — past results live only in this browser.
-</footer>
-
-<script src="{{ url_for('static', filename='app.js') }}"></script>
-</body>
-</html>
+<dialog id="drawer"><div class="row spread"><h2>Saved reports</h2><button id="close">Close</button></div><p id="scope"></p><div id="entries"></div><button id="erase">Delete history</button></dialog>
+<section id="sheet"></section>
+</main><footer>ResumeGenius &nbsp; / &nbsp; Personal career studio</footer></body></html>
