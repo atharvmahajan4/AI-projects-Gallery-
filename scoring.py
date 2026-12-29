@@ -10,11 +10,14 @@ GROUPS = {
     'DevOps Engineer':'CI/CD|Docker|Kubernetes|Terraform|Linux|AWS|Jenkins',
     'Product Manager':'Analytics|Roadmap|Agile|A/B testing|Research|Strategy|SQL'
 }
+from learning import TRACKS, recommend
+for name,profile in TRACKS.items():GROUPS.setdefault(name,profile[0])
 TERMS=sorted(set('|'.join(GROUPS.values()).split('|')+'Flask|FastAPI|Django|MongoDB|Redis|MySQL|Figma|Spark|C#|Rust|Next.js|Spring Boot|GraphQL|Communication|Leadership|Sales|Marketing|SEO|Accounting|Finance|R|Tableau|Excel|Salesforce|SAP|GitHub|ETL|PowerPoint|JavaScript|React Native|Kotlin|Swift|PHP|Android|NLP|Machine Learning|Cybersecurity|Bash|Data Analysis'.split('|')))
 def has(s,k):
     return bool(re.search(r'(?<![\w+#])'+re.escape(k)+r'(?![\w+#])',s,re.I))
 
-def score(t,role,jd):
+def score(t,role,jd,level='Fresher'):
+    role=next((k for k in GROUPS if k.casefold()==role.casefold()),role)
     wanted=[k for k in TERMS if has(jd,k)]
     present=[k for k in TERMS if has(t,k)]
     hits=[k for k in wanted if k in present]
@@ -35,9 +38,9 @@ def score(t,role,jd):
     good=[c['name']+' passes all checks.' for c in checks if c['points']==c['maximum']]
     bad=[c for c in checks if c['points']<c['maximum']]
     skills=', '.join(present[:4]) or 'your main project'
-    ranks=sorted(((sum(k in present for k in v.split('|')),r) for r,v in GROUPS.items()),reverse=True)
+    ranks=sorted(((sum(k in present for k in v.split('|')),r) for v,r in {v:r for r,v in reversed(list(GROUPS.items()))}.items()),key=lambda pair:-pair[0])
     role_terms=GROUPS.get(role,'').split('|') if role in GROUPS else []
-    return dict(atsScore=sum(c['points'] for c in checks),checks=checks,
+    return dict(learning=recommend(t,role,gaps+[k for k in role_terms if k not in present],level,has),atsScore=sum(c['points'] for c in checks),checks=checks,
         match=round(100*len(hits)/len(wanted)) if wanted else None,hits=hits,missingSkills=gaps,
         roleIdeas=[f'{r} · {n} shared terms' for n,r in ranks if n][:3],
         explore=[k for k in role_terms if k not in present][:5],

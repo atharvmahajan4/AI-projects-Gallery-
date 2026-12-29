@@ -16,6 +16,7 @@
 <div class="row"><button id="doc">Export Word</button><button id="pdf">Print resume / PDF</button><button id="format">Classic PDF style</button></div>
 </article>
 <div><article><h2>02 &nbsp; Your target</h2><label for="role">Role</label><input id="role" list="roles" placeholder="e.g. Cloud Engineer" maxlength="120"><datalist id="roles">{% for r in roles %}<option value="{{r}}">{% endfor %}</datalist>
+<small>Search 123 roles or type your own. Add a job description for more specific suggestions.</small><label for="level">Career stage</label><select id="level"><option>Fresher</option><option>Internship</option><option>Experienced</option></select>
 <label for="jd">Job description · optional</label><textarea id="jd" rows="6" placeholder="Paste the job post to compare skills…" maxlength="12000"></textarea>
 <label class="consent"><input type="checkbox" id="ai" {% if not ai %}disabled{% endif %}> {% if ai %}Send text to Gemini for optional AI feedback and coaching{% else %}AI offline · Core checks available{% endif %}</label>
 <button class="primary" id="run">Review resume &nbsp; ↗</button>

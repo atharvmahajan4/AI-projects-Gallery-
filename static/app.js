@@ -50,7 +50,7 @@ on('print',()=>{document.body.classList.remove('paper');window.print()})
 on('txt',()=>download(new Blob([$('report').innerText],{type:'text/plain'}),'review.txt'))
 on('run',async()=>{
  const ai=$('ai').checked
- const fields={resume_text:resume(),role:$('role').value,jd:$('jd').value,ai:ai?'yes':'no'}
+ const fields={level:$('level').value,resume_text:resume(),role:$('role').value,jd:$('jd').value,ai:ai?'yes':'no'}
  note('Checking your resume…')
  for(const id of ['role','jd','resume','clear','ai'])$(id).disabled=true
  const enabled=$('ai').dataset.enabled
@@ -71,6 +71,7 @@ function show(d,saved){
  const root=$('report');root.replaceChildren()
  el(root,'div',d.ai?'RULES + GEMINI FEEDBACK':d.checks?'RULES-BASED REVIEW':'LEGACY REPORT','eyebrow')
  el(root,'h1',d.role||'Resume review')
+ learningPlan(root,d.learning)
  const grid=el(root,'div',null,'layout')
  const a=el(grid,'article');el(a,'h2',d.checks?'Readiness · out of 100':'Previous ATS estimate')
  const ring=el(a,'div',null,'ring');ring.style.setProperty('--pct',Number(d.atsScore)+'%');el(ring,'b',d.atsScore)
@@ -154,4 +155,22 @@ if(client){
  script.onerror=()=>note('Google sign-in unavailable. Browser history is still available.')
  document.head.append(script)
  api('history',null,'GET').then(()=>account(true)).catch(()=>{})
+}
+
+function learningPlan(root,plan){
+ if(!plan?.items?.length)return
+ const box=el(root,'article',null,'learning')
+ el(box,'div',plan.level+' · LEARNING PLAN','eyebrow')
+ el(box,'h2','What to learn next')
+ const row=el(box,'div',null,'layout')
+ for(const item of plan.items){
+  const panel=el(row,'div')
+  el(panel,'small',item.cost)
+  const link=el(panel,'a',item.title+' ↗')
+  if(/^https:\/\//.test(item.url)){link.href=item.url;link.target='_blank';link.rel='noopener noreferrer'}
+  el(panel,'p',item.why)
+ }
+ const stage={Internship:'Start with a guided exercise, then share your first portfolio piece.',Fresher:'Build a portfolio example before paying for a credential.',Experienced:'Skip familiar lessons and document a measurable improvement.'}
+ el(box,'strong',stage[plan.level]||'Practice task')
+ el(box,'p',plan.project)
 }

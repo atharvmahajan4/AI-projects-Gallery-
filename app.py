@@ -143,7 +143,7 @@ def analyze():
     role=f.get('role','').strip()
     jd=f.get('jd','').strip()
     if len(jd)>12000 or len(role)>120:abort(400)
-    report=score(t,role,jd)
+    report=score(t,role,jd,f.get('level','Fresher')[:24])
     report.update(role=role,ai=False)
     if f.get('ai')=='yes':
         extra=generate('Review this resume against the role and job. Cite specific evidence. Include a short summary, actionable advice and tailored questions.',dict(resume=t,role=role,job=jd),['summary','strengths','weaknesses','suggestions','interviewQuestions'])

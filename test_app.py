@@ -38,3 +38,12 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.c.post('/api/extract',data={'resume_file':(io.BytesIO(b'bad'),'bad.pdf')}).status_code,400)
     def test_history(self):
         self.assertIn(self.c.get('/api/history',headers={'X-Studio':'1'}).status_code,[401,503])
+    def test_learning(self):
+        from scoring import GROUPS
+        for role in GROUPS:
+            d=self.review(role=role,level='Internship').json
+            self.assertEqual(d['learning']['level'],'Internship')
+            self.assertTrue(d['learning']['items'][0]['url'].startswith('https://'))
+        d=self.review(role='Cloud Engineer',resume_text=self.t+' AWS Certified Cloud Practitioner').json
+        self.assertEqual(len(d['learning']['items']),1)
+        self.assertIn('sql',self.review(role='Custom',jd='SQL',resume_text='example '*10).json['learning']['items'][0]['url'])
