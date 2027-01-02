@@ -1,4 +1,22 @@
-# ResumeGenius · Resume studio
+# ResumeGenius
+
+**Resume readiness and career preparation studio | Document processing · Applied AI**
+
+ResumeGenius helps students and early-career applicants review a resume against a target role, understand deterministic readiness checks, and refine their own content.
+
+[Hosted application](https://ai-projects-gallery.onrender.com) · [Scoring methodology](#how-scoring-works) · [Local setup](#run) · [Privacy](#privacy)
+
+## Engineering highlights
+
+- Searchable PDF and DOCX text extraction with editable resume input.
+- Deterministic scoring with transparent check weights and job-term coverage.
+- Optional Gemini integration for coaching and revision suggestions.
+- Resume and text report exports; optional Google sign-in and PostgreSQL-backed history.
+- Explicit consent for external AI processing and separate local scoring.
+
+**Stack:** Python · Flask · PostgreSQL · Gemini · pdfplumber · python-docx · Gunicorn
+
+**Review note:** Readiness scores are heuristics, not a simulation of a specific ATS or a hiring prediction.
 
 [Open the studio](https://ai-projects-gallery.onrender.com)
 
